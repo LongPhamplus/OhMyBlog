@@ -17,7 +17,8 @@ viết .md (draft) → xem trước local → prepublish-check → bỏ draft �
 
 | Muốn viết             | Template                      | `kind`     | Hiện ở trang |
 | --------------------- | ----------------------------- | ---------- | ------------ |
-| Write-up CTF          | `templates/ctf-writeup.md`    | `writeup`  | Write-ups    |
+| Cả giải CTF (1 bài)   | `templates/ctf-event.md`      | `writeup`  | Write-ups, Events |
+| 1 challenge CTF       | `templates/ctf-writeup.md`    | `writeup`  | Write-ups, Events |
 | HTB / THM / VulnLab   | `templates/htb-machine.md`    | `writeup`  | Write-ups    |
 | Phân tích CVE         | `templates/research-cve.md`   | `research` | Research     |
 | Ghi chú, cheatsheet   | `templates/notes.md`          | `notes`    | Posts        |
@@ -89,6 +90,24 @@ category: web
 cve: [CVE-2026-12345] # định dạng CVE-YYYY-NNNN+
 mitre: [T1190, T1059.004] # MITRE ATT&CK technique IDs
 ```
+
+### Trang riêng cho mỗi giải CTF
+
+Mọi write-up có `platform: ctf` và `event` được gom tự động thành trang của giải:
+
+- `/writeups/events/` — danh sách các giải.
+- `/writeups/events/<slug-của-event>/` — bảng challenge của giải + các bài thuộc giải.
+  Ví dụ `event: "LakeCTF Quals 2026"` → `/writeups/events/lakectf-quals-2026/`.
+
+Quy tắc:
+
+- **Viết `event` giống hệt nhau** ở mọi bài của cùng 1 giải (khác 1 ký tự = 2 giải khác nhau).
+- Trong bài, mỗi challenge là 1 heading `## Tên challenge (category)` — đúng dạng này mới được
+  liệt kê vào bảng challenge, kèm link nhảy thẳng tới mục đó. Các heading khác
+  (`## Overview`, `## Lessons learned`...) bị bỏ qua.
+- Bài không có heading dạng đó (bài 1 challenge) được tính là 1 challenge, lấy `title` + `category`.
+- Có thể trộn: 1 bài tổng nhiều challenge + vài bài riêng cho challenge dài, cùng `event`.
+- Đầu mỗi bài CTF tự hiện dòng "Event: …" link về trang giải.
 
 Giá trị sai (vd `category: Web`, `platform: hackthebox`, tag có chữ hoa) → build báo lỗi ngay, không tự tạo danh mục mới. Muốn thêm giá trị mới thì sửa danh sách trong `src/content.config.ts`.
 

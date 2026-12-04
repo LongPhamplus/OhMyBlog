@@ -1,0 +1,89 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import Datetime from "@/components/Datetime.astro";
+import { getCtfEvents, type CtfEvent } from "@/utils/events";
+import { getPostUrl } from "@/utils/getPostPaths";
+import config from "@/config";
+
+export async function getStaticPaths() {
+  const events = await getCtfEvents(await getCollection("posts"));
+  return events.map(ev => ({ params: { event: ev.slug }, props: { ev } }));
+}
+
+const { ev } = Astro.props as { ev: CtfEvent };
+const url = (c: CtfEvent["challenges"][number]) =>
+  getPostUrl(c.post.id, c.post.filePath, Astro.currentLocale) +
+  (c.anchor ? `#${c.anchor}` : "");
+---
+
+<Layout
+  title={`${ev.name} | ${config.site.title}`}
+  description={`Write-ups for ${ev.challenges.length} challenge(s) from ${ev.name}.`}
+>
+  <Header />
+  <Breadcrumb />
+  <Main
+    pageTitle={ev.name}
+    pageDesc={`${ev.challenges.length} challenge(s) · ${ev.categories.join(" · ")}`}
+  >
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="text-muted-foreground border-b">
+          <tr>
+            <th class="py-2 pr-4 font-medium">Challenge</th>
+            <th class="py-2 pr-4 font-medium">Category</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ev.challenges.map(c => (
+              <tr class="border-b border-dashed">
+                <td class="py-2 pr-4">
+                  <a
+                    href={url(c)}
+                    class="text-accent decoration-dashed underline-offset-4 hover:underline"
+                  >
+                    {c.name}
+                  </a>
+                </td>
+                <td class="py-2 pr-4">{c.category ?? "—"}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="mt-10 mb-2 text-lg font-semibold">
+      Post{ev.posts.length === 1 ? "" : "s"}
+    </h2>
+    <ul>
+      {
+        ev.posts.map(({ id, filePath, data }) => (
+          <li class="my-4">
+            <a
+              href={getPostUrl(id, filePath, Astro.currentLocale)}
+              class="text-accent font-medium decoration-dashed underline-offset-4 hover:underline"
+            >
+              {data.title}
+            </a>
+            <div class="text-muted-foreground text-sm">
+              <Datetime
+                pubDatetime={data.pubDatetime}
+                modDatetime={data.modDatetime}
+                timezone={data.timezone}
+              />
+            </div>
+            <p>{data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Main>
+  <Footer />
+</Layout>

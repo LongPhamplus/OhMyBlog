@@ -4,6 +4,7 @@ import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
+import { eventUrl } from "@/utils/events";
 import Tag from "@/components/Tag.astro";
 import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
@@ -123,6 +124,20 @@ const ogImage = ogImageUrl
     >
       {title}
     </h1>
+
+    {
+      post.data.platform === "ctf" && post.data.event && (
+        <p class="text-muted-foreground mt-1 text-sm">
+          Event:{" "}
+          <a
+            href={eventUrl(post.data.event)}
+            class="text-accent decoration-dashed underline-offset-4 hover:underline"
+          >
+            {post.data.event}
+          </a>
+        </p>
+      )
+    }
 
     <div class="my-2 flex items-center gap-2">
       <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />

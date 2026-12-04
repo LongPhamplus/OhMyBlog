@@ -1,0 +1,51 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { getCtfEvents } from "@/utils/events";
+import config from "@/config";
+
+const events = await getCtfEvents(await getCollection("posts"));
+---
+
+<Layout
+  title={`CTF events | ${config.site.title}`}
+  description="Write-ups grouped by CTF event."
+>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle="CTF events" pageDesc="Write-ups grouped by event.">
+    {
+      events.length === 0 ? (
+        <p class="text-muted-foreground mt-6">No CTF write-ups yet.</p>
+      ) : (
+        <ul class="mt-6">
+          {events.map(ev => (
+            <li class="my-6">
+              <a
+                href={`/writeups/events/${ev.slug}/`}
+                class="text-accent inline-block text-lg font-medium decoration-dashed underline-offset-4 hover:underline"
+              >
+                <h2>{ev.name}</h2>
+              </a>
+              <div class="text-muted-foreground flex flex-wrap gap-x-3 text-sm">
+                <span>{ev.start.getFullYear()}</span>
+                <span>
+                  {ev.challenges.length} challenge
+                  {ev.challenges.length === 1 ? "" : "s"}
+                </span>
+                {ev.categories.length > 0 && (
+                  <span>{ev.categories.join(" · ")}</span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </Main>
+  <Footer />
+</Layout>

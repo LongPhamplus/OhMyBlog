@@ -4,6 +4,7 @@
 import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
 import Datetime from "./Datetime.astro";
+import { eventUrl } from "@/utils/events";
 
 type Props = {
   posts: CollectionEntry<"posts">[];
@@ -68,7 +69,17 @@ const values = (key: "platform" | "category") =>
             {data.platform && <span>[{data.platform}]</span>}
             {data.category && <span>{data.category}</span>}
             {data.difficulty && <span>{data.difficulty}</span>}
-            {data.event && <span>{data.event}</span>}
+            {data.event &&
+              (data.platform === "ctf" ? (
+                <a
+                  href={eventUrl(data.event)}
+                  class="hover:text-accent underline decoration-dashed underline-offset-4"
+                >
+                  {data.event}
+                </a>
+              ) : (
+                <span>{data.event}</span>
+              ))}
           </div>
           <p>{data.description}</p>
         </li>
